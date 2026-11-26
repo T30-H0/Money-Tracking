@@ -12,7 +12,7 @@ export function BottomNav() {
   const { t } = useLanguage();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 h-20 border-t bg-background/95 px-5 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label={t("nav.primary")}>
+    <nav className="fixed inset-x-0 bottom-0 z-40 h-[calc(5rem+env(safe-area-inset-bottom))] border-t bg-background/95 px-5 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label={t("nav.primary")}>
       <div className="mx-auto grid h-full max-w-sm grid-cols-3 items-center">
         {NAVIGATION_ITEMS.map((item) => {
           const active = isNavigationItemActive(pathname, item.href);

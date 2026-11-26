@@ -30,7 +30,7 @@ export function Navbar() {
   const showTransactionSearch = pathname === "/";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 h-16 border-b bg-background/95 backdrop-blur md:left-60">
+    <header className="fixed inset-x-0 top-0 z-30 h-[calc(4rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] border-b bg-background/95 backdrop-blur md:left-60">
       <div className="flex h-full items-center gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           prefetch={false}

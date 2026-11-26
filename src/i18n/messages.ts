@@ -1,6 +1,17 @@
 import type { Locale } from "@/i18n/config";
 
 const en = {
+  "transaction.saveFailed": "Transaction could not be saved",
+  "transaction.restoreDraft": "Restore draft",
+  "transaction.dismissDraft": "Dismiss",
+  "pwa.title": "Install app",
+  "pwa.description": "Open Money Tracking from your Home Screen.",
+  "pwa.standalone": "You are using the installed app.",
+  "pwa.ios": "In Safari, tap Share, then Add to Home Screen.",
+  "pwa.browser": "Use your browser menu to install this app or add it to your Home Screen.",
+  "pwa.install": "Install Money Tracking",
+  "pwa.failed": "Installation could not start. Try using your browser menu.",
+
   "meta.app.description":
     "A focused dashboard for tracking income and expenses.",
   "meta.login": "Sign in",
@@ -198,6 +209,17 @@ export type MessageKey = keyof typeof en;
 export type TranslationParams = Record<string, string | number>;
 
 const vi: Record<MessageKey, string> = {
+  "transaction.saveFailed": "Chưa lưu được giao dịch",
+  "transaction.restoreDraft": "Khôi phục bản nhập",
+  "transaction.dismissDraft": "Bỏ qua",
+  "pwa.title": "Cài ứng dụng",
+  "pwa.description": "Mở Money Tracking từ màn hình chính.",
+  "pwa.standalone": "Bạn đang sử dụng ứng dụng đã cài đặt.",
+  "pwa.ios": "Trong Safari, nhấn Chia sẻ, rồi chọn Thêm vào màn hình chính.",
+  "pwa.browser": "Mở menu trình duyệt để cài ứng dụng hoặc thêm vào màn hình chính.",
+  "pwa.install": "Cài Money Tracking",
+  "pwa.failed": "Chưa thể bắt đầu cài đặt. Hãy thử dùng menu trình duyệt.",
+
   "meta.app.description":
     "Bảng điều khiển tập trung để theo dõi thu nhập và chi tiêu.",
   "meta.login": "Đăng nhập",

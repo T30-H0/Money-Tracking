@@ -14,6 +14,13 @@ function redirectWithAuthState(url: URL, authResponse: NextResponse) {
 }
 
 export async function proxy(request: NextRequest) {
+  // Public PWA files must not require a session, including offline installation.
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/manifest.webmanifest" || pathname === "/sw.js" ||
+      pathname === "/pwa/offline.html" || pathname === "/pwa/offline.css") {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon, LoaderCircle } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { enUS, vi } from "react-day-picker/locale";
 
@@ -33,7 +33,7 @@ interface TransactionFormProps {
   defaultValues: TransactionInput;
   submitLabel: string;
   pendingLabel?: string;
-  onSubmit: (values: TransactionInput) => Promise<TransactionActionResult>;
+  onSubmit: (values: TransactionInput) => void | Promise<TransactionActionResult>;
   onSuccess?: (transaction: Transaction) => void;
   onCancel?: () => void;
 }
@@ -48,6 +48,7 @@ export function TransactionForm({
 }: TransactionFormProps) {
   const { categories } = useFinance();
   const { locale, t } = useLanguage();
+  const submittingRef = useRef(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [serverError, setServerError] = useState<MessageKey | null>(null);
   const {
@@ -67,15 +68,27 @@ export function TransactionForm({
     (category) => category.type === type,
   );
 
-  const submit = handleSubmit(async (values) => {
-    setServerError(null);
-    const result = await onSubmit(values);
-    if (!result.ok) {
-      setServerError(result.message);
-      return;
-    }
-    onSuccess?.(result.transaction);
-  });
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    void handleSubmit(async (values) => {
+      setServerError(null);
+      const pending = onSubmit(values);
+      // Quick Add owns background results and unmounts this form immediately.
+      if (pending === undefined) return;
+      try {
+        const result = await pending;
+        if (!result.ok) {
+          setServerError(result.message);
+          return;
+        }
+        onSuccess?.(result.transaction);
+      } catch {
+        setServerError("error.serverUnavailable");
+      }
+    })(event).finally(() => { submittingRef.current = false; });
+  };
 
   return (
     <form onSubmit={submit} className="space-y-5">

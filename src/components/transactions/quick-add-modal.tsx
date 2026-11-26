@@ -2,16 +2,16 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
-  useState,
   type ReactNode,
 } from "react";
 
-import dynamic from "next/dynamic";
+import { TransactionForm } from "@/components/transactions/transaction-form";
+import { FailedTransactionDrafts } from "@/components/transactions/failed-transaction-drafts";
+import { useQuickAddSubmission } from "@/hooks/use-quick-add";
 import { useFinanceData } from "@/hooks/use-finance-data";
 import { DataLoadError } from "@/components/loading/data-load-error";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,10 +28,6 @@ import { toLocalDateString } from "@/lib/date";
 import type { TransactionInput } from "@/schemas/transaction";
 import { useLanguage } from "@/context/language-context";
 
-const TransactionForm = dynamic(() => import("@/components/transactions/transaction-form").then((module) => module.TransactionForm), {
-  loading: () => <Skeleton className="h-96 w-full" />,
-});
-
 interface QuickAddContextValue {
   openQuickAdd: () => void;
 }
@@ -39,8 +35,8 @@ interface QuickAddContextValue {
 const QuickAddContext = createContext<QuickAddContextValue | null>(null);
 
 export function QuickAddProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const openQuickAdd = useCallback(() => setOpen(true), []);
+  const quickAdd = useQuickAddSubmission();
+  const { openQuickAdd } = quickAdd;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -58,19 +54,20 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
         event.key.toLowerCase() === "n"
       ) {
         event.preventDefault();
-        setOpen(true);
+        openQuickAdd();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [openQuickAdd]);
 
   const value = useMemo(() => ({ openQuickAdd }), [openQuickAdd]);
 
   return (
     <QuickAddContext.Provider value={value}>
       {children}
-      <QuickAddModal open={open} onOpenChange={setOpen} />
+      <QuickAddModal open={quickAdd.open} onOpenChange={quickAdd.changeOpen} draft={quickAdd.draft} onSubmit={quickAdd.submit} />
+      <FailedTransactionDrafts failures={quickAdd.failures} modalOpen={quickAdd.open} onRestore={quickAdd.restore} onDismiss={quickAdd.dismiss} />
     </QuickAddContext.Provider>
   );
 }
@@ -86,15 +83,19 @@ export function useQuickAdd() {
 function QuickAddModal({
   open,
   onOpenChange,
+  draft,
+  onSubmit,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  draft: TransactionInput | null;
+  onSubmit: (values: TransactionInput) => void;
 }) {
-  const loading = useFinanceData(open ? ["categories"] : []);
+  const loading = useFinanceData(["categories"]);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const { currency, addTransaction } = useFinance();
+  const { currency } = useFinance();
   const { t } = useLanguage();
-  const defaultValues: TransactionInput = {
+  const defaultValues: TransactionInput = draft ?? {
     type: "expense",
     displayAmount: "",
     currency,
@@ -122,11 +123,10 @@ function QuickAddModal({
         </DialogHeader>
         <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-6">
           {open && (loading.error ? <DataLoadError retry={loading.retry} /> : !loading.ready ? <Skeleton className="h-96 w-full" /> : <TransactionForm
-            key={`${open}-${currency}`}
+            key={`${open}`}
             defaultValues={defaultValues}
             submitLabel={t("transaction.add")}
-            onSubmit={addTransaction}
-            onSuccess={() => onOpenChange(false)}
+            onSubmit={onSubmit}
             onCancel={() => onOpenChange(false)}
           />)}
         </div>

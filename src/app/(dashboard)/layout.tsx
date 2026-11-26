@@ -37,7 +37,7 @@ async function AuthenticatedLayout({ children }: { children: ReactNode }) {
         <QuickAddProvider>
           <Sidebar />
           <Navbar />
-          <main className="min-h-screen px-4 pb-28 pt-24 sm:px-6 md:ml-60 md:pb-12 md:pt-24 lg:px-8">
+          <main className="min-h-screen px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] sm:px-6 md:ml-60 md:pb-12 md:pt-24 lg:px-8">
             {children}
           </main>
           <FloatingAddButton />

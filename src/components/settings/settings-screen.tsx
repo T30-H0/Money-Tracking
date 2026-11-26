@@ -2,6 +2,7 @@
 
 import { Languages, LogOut, UserRound } from "lucide-react";
 
+import { InstallCard } from "@/components/pwa/install-card";
 import { signOut } from "@/app/actions/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -107,6 +108,7 @@ export function SettingsScreen() {
             </div>
           </CardContent>
         </Card>
+        <InstallCard />
       </div>
     </div>
   );

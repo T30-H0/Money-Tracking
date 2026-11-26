@@ -8,7 +8,9 @@
     "lint:deep": "oxlint src && eslint .",
     "lint:fix": "oxlint src --fix",
     "prepare": "husky",
-    "start": "next start"
+    "start": "next start",
+    "pwa:generate": "node scripts/generate-pwa.mjs",
+    "prebuild": "npm run pwa:generate"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
